@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Voorbereiding Trouwdienst - Formulier</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0ebe1 0%, #ddd2c0 100%);
+            font-family: 'Georgia', 'Times New Roman', 'Segoe UI', serif;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #2c5e3f 0%, #1e3a2e 100%);
+            padding: 45px 35px 35px;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-family: 'Georgia', serif;
+        }
+
+        .hero h1 span {
+            font-size: 2rem;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-style: italic;
+            max-width: 550px;
+            margin: 10px auto 0;
+        }
+
+        .notice {
+            background: #fef5e7;
+            border-left: 5px solid #c9a87b;
+            padding: 16px 24px;
+            margin: 25px 35px 0 35px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .notice-icon {
+            font-size: 2rem;
+        }
+
+        .notice-text {
+            flex: 1;
+            color: #6b4c2c;
+            font-weight: 500;
+        }
+
+        .notice-text strong {
+            color: #2c5e3f;
+        }
+
+        .form-section {
+            padding: 30px 35px 40px;
+        }
+
+        .question-card {
+            background: #fefcf9;
+            border-radius: 24px;
+            padding: 20px 25px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border: 1px solid #f0e5d8;
+            transition: all 0.2s ease;
+        }
+
+        .question-card:hover {
+            border-color: #c9b38c;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        .q-title {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .q-nr {
+            background: #2c5e3f;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-family: monospace;
+        }
+
+        .q-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #3b2a1f;
+            line-height: 1.4;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            font-family: 'Segoe UI', 'Georgia', serif;
+            border: 1px solid #e2d4c4;
+            border-radius: 20px;
+            background: white;
+            transition: 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #9bbf8f;
+            box-shadow: 0 0 0 3px rgba(44, 94, 63, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .half-note {
+            font-size: 0.7rem;
+            color: #a48e72;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #2c5e3f 0%, #1e4a2e 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+            margin-top: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #3b7350 0%, #2a5a3a 100%);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 28px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .error {
+            background: #fff0ed;
+            color: #b13e2d;
+            border-left: 4px solid #b13e2d;
+        }
+
+        .success {
+            background: #e9f5e6;
+            color: #2c5e3f;
+            border-left: 4px solid #2c5e3f;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            background: #faf7f0;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.75rem;
+            color: #a08b70;
+            border-top: 1px solid #ede3d4;
+        }
+
+        @media (max-width: 650px) {
+            .hero h1 { font-size: 1.6rem; }
+            .form-section { padding: 20px; }
+            .question-card { padding: 15px; }
+            .notice { margin: 20px 20px 0 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>💒 Voorbereiding <span>trouwdienst</span></h1>
+        <p>"Waar God een huwelijk samenvoegt, mag Zijn zegen worden gevraagd"</p>
+    </div>
+
+    <div class="notice">
+        <div class="notice-icon">📋✝️</div>
+        <div class="notice-text">
+            <strong>Belangrijk:</strong> Alle 19 vragen zijn verplicht. U kunt <strong>elke notatie</strong> gebruiken.
+            Na het invullen genereert u een prachtige PDF met de naam <strong>"voorbereiding trouwdienst.pdf"</strong>.
+        </div>
+    </div>
+
+    <div class="form-section">
+        <form id="weddingForm">
+            <div class="question-card"><div class="q-title"><span class="q-nr">1</span><span class="q-text">Hoe luiden jullie namen voluit?</span></div><input type="text" id="q1" placeholder="Bijv. Annelies de Vries & Michiel van Bergen" required></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">2</span><span class="q-text">Hoe luiden jullie telefoonnummers & e-mailadressen?</span></div><input type="text" id="q2" placeholder="Elk formaat is mogelijk: 06 12345678 / naam@email.com" required></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">3</span><span class="q-text">Zijn er familieleden die in het bijzonder in de dienst genoemd dienen te worden?</span></div><textarea id="q3" rows="2" placeholder="Ouders, grootouders, overleden familieleden..." required></textarea></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">4</span><span class="q-text">Wat is de datum, het tijdstip en de locatie van de trouwdienst?</span></div><input type="text" id="q4" placeholder="Bijv. 12 juni 2026 - 14:30 uur - Dorpskerk" required><div class="half-note">📅 Alle datumnotaties zijn toegestaan</div></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">5</span><span class="q-text">Op welk moment ontmoeten we elkaar vóór aanvang van de dienst samen te bidden?</span></div><input type="text" id="q5" placeholder="Bijv. 14:00 uur in de consistorie" required></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">6</span><span class="q-text">Beschrijf jullie motivatie om een zegen te vragen over jullie huwelijk</span></div><textarea id="q6" rows="3" placeholder="Waarom willen jullie Gods zegen?" required></textarea></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">7</span><span class="q-text">Welke persoonlijke dingen zouden jullie graag in de prediking verwerkt willen hebben? (half A4, bondig)</span></div><textarea id="q7" rows="4" placeholder="Hoe hebben jullie elkaar ontmoet? Bijzondere karaktertrekken..." required></textarea><div class="half-note">📖 Maximaal een half A4'tje (circa 200-250 woorden)</div></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">8</span><span class="q-text">Welke bijbeltekst of welk schriftgedeelte zouden jullie als uitgangspunt willen kiezen voor de prediking?</span></div><input type="text" id="q8" placeholder="Bijv. Ruth 1:16-17 / Efeziërs 5" required></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">9</span><span class="q-text">Welke liederen zouden jullie willen opgeven voor de dienst?</span></div><textarea id="q9" rows="3" placeholder="Bijv. Opwekking 791, Lied 462..." required></textarea></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">10</span><span class="q-text">Welke muzikale begeleiding moet er zijn en wie willen jullie daarvoor benaderen?</span></div><textarea id="q10" rows="2" placeholder="Pianist, organist, band – namen" required></textarea></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">11</span><span class="q-text">Zal er nog een bijzondere muzikale of vocale bijdrage zijn in de dienst?</span></div><textarea id="q11" rows="2" placeholder="Zangduet, harp, trompet, solist..." required></textarea></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">12</span><span class="q-text">Welk lied moet bij jullie binnenkomst worden ingezet?</span></div><input type="text" id="q12" placeholder="Titel / liednummer" required></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">13</span><span class="q-text">Dient er een liturgie op papier te worden gemaakt en zo ja wie gaat deze opstellen en afdrukken?</span></div><textarea id="q13" rows="2" placeholder="Ja / Nee, eventueel naam" required></textarea></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">14</span><span class="q-text">Wie verzorgt de geluid- en de beamer techniek in de dienst?</span></div><input type="text" id="q14" placeholder="Naam / contactpersoon" required></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">15</span><span class="q-text">Wie fungeert als koster in de dienst?</span></div><input type="text" id="q15" placeholder="Naam van de koster" required></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">16</span><span class="q-text">Hoeveel bezoekers verwachten jullie en hoeveel plaatsen moeten worden gereserveerd?</span></div><input type="text" id="q16" placeholder="Bijv. 85 bezoekers, 90 plaatsen" required></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">17</span><span class="q-text">Willen jullie elkaar de ringen aandoen in de dienst en zo ja wie levert die aan?</span></div><textarea id="q17" rows="2" placeholder="Ja / Nee. Indien ja: ringdrager / getuige" required></textarea></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">18</span><span class="q-text">Willen jullie elkaar in eigen woorden trouwbeloften toespreken of willen jullie liever alleen antwoorden op de huwelijksvragen?</span></div><textarea id="q18" rows="2" placeholder="Eigen beloften / standaard vragen / combinatie" required></textarea></div>
+            <div class="question-card"><div class="q-title"><span class="q-nr">19</span><span class="q-text">Hoe is de gang van zaken aan het einde van de dienst? (felicitaties, koffie/thee, ceremoniemeester, etc.)</span></div><textarea id="q19" rows="5" placeholder="Schets uw visie: ceremoniemeester, feliciteren, ontvangst, drankje, doorstroming naar feest..." required></textarea></div>
+
+            <div id="feedbackContainer"></div>
+            <button type="button" id="generateBtn" class="btn-submit">✝️ Genereer PDF met alle antwoorden</button>
+        </form>
+    </div>
+    <footer>Vertrouwelijk document – bedoeld voor de voorbereiding van de trouwdienst.</footer>
+</div>
+
+<script>
+    const generateBtn = document.getElementById('generateBtn');
+    const feedbackDiv = document.getElementById('feedbackContainer');
+
+    function validateForm() {
+        const fields = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12','q13','q14','q15','q16','q17','q18','q19'];
+        let missing = [];
+        for (let id of fields) {
+            const el = document.getElementById(id);
+            if (!el.value.trim()) {
+                missing.push(id);
+                el.style.borderColor = "#c9724a";
+                el.style.backgroundColor = "#fffaf7";
+            } else {
+                el.style.borderColor = "#e2d4c4";
+                el.style.backgroundColor = "white";
+            }
+        }
+        if (missing.length > 0) {
+            const firstEl = document.getElementById(missing[0]);
+            firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return false;
+        }
+        return true;
+    }
+
+    function cleanText(str) {
+        if (!str) return "";
+        // Verwijder eventuele rare Unicode/control characters, maar behoud normale leestekens
+        return str.normalize("NFKD").replace(/[^\w\s\.\,\!\?\:\;\-\@\(\)\&\'\`\´\/\d\n\r]/gi, function(match) {
+            // Alleen toegestane karakters behouden, vreemde tekens vervangen door spatie
+            if (match.match(/[ØøÜüß]/)) return "";
+            return match;
+        }).replace(/[ØøÜü]/g, '');
+    }
+
+    async function generatePDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        let y = 25;
+        const marginLeft = 20;
+        const maxWidth = 170;
+        
+        // Verzamel antwoorden en maak ze schoon
+        const antwoorden = {
+            q1: cleanText(document.getElementById('q1').value.trim()),
+            q2: cleanText(document.getElementById('q2').value.trim()),
+            q3: cleanText(document.getElementById('q3').value.trim()),
+            q4: cleanText(document.getElementById('q4').value.trim()),
+            q5: cleanText(document.getElementById('q5').value.trim()),
+            q6: cleanText(document.getElementById('q6').value.trim()),
+            q7: cleanText(document.getElementById('q7').value.trim()),
+            q8: cleanText(document.getElementById('q8').value.trim()),
+            q9: cleanText(document.getElementById('q9').value.trim()),
+            q10: cleanText(document.getElementById('q10').value.trim()),
+            q11: cleanText(document.getElementById('q11').value.trim()),
+            q12: cleanText(document.getElementById('q12').value.trim()),
+            q13: cleanText(document.getElementById('q13').value.trim()),
+            q14: cleanText(document.getElementById('q14').value.trim()),
+            q15: cleanText(document.getElementById('q15').value.trim()),
+            q16: cleanText(document.getElementById('q16').value.trim()),
+            q17: cleanText(document.getElementById('q17').value.trim()),
+            q18: cleanText(document.getElementById('q18').value.trim()),
+            q19: cleanText(document.getElementById('q19').value.trim())
+        };
+        
+        const vragen = [
+            "1. Namen voluit",
+            "2. Telefoonnummers & e-mailadressen",
+            "3. Bijzondere familieleden",
+            "4. Datum, tijd & locatie",
+            "5. Moment samen bidden vooraf",
+            "6. Motivatie voor Gods zegen",
+            "7. Persoonlijke elementen in de prediking",
+            "8. Bijbeltekst / schriftgedeelte",
+            "9. Liederen voor de dienst",
+            "10. Muzikale begeleiding",
+            "11. Bijzondere muzikale bijdrage",
+            "12. Lied bij binnenkomst",
+            "13. Liturgie op papier",
+            "14. Geluid & beamer techniek",
+            "15. Koster",
+            "16. Aantal bezoekers & reservering",
+            "17. Ringen & aanlevering",
+            "18. Trouwbeloften of huwelijksvragen",
+            "19. Einde dienst, felicitaties & ontvangst"
+        ];
+        
+        const antwoordenArray = [
+            antwoorden.q1, antwoorden.q2, antwoorden.q3, antwoorden.q4, antwoorden.q5,
+            antwoorden.q6, antwoorden.q7, antwoorden.q8, antwoorden.q9, antwoorden.q10,
+            antwoorden.q11, antwoorden.q12, antwoorden.q13, antwoorden.q14, antwoorden.q15,
+            antwoorden.q16, antwoorden.q17, antwoorden.q18, antwoorden.q19
+        ];
+        
+        // Sierlijke header
+        doc.setFont("times", "bold");
+        doc.setFontSize(22);
+        doc.setTextColor(44, 94, 63);
+        doc.text("Voorbereiding Trouwdienst", marginLeft, y);
+        y += 8;
+        
+        doc.setFont("times", "italic");
+        doc.setFontSize(10);
+        doc.setTextColor(120, 100, 80);
+        doc.text(`Gegenereerd op: ${new Date().toLocaleString('nl-NL')}`, marginLeft, y);
+        y += 6;
+        
+        doc.setDrawColor(200, 180, 150);
+        doc.line(marginLeft, y, marginLeft + maxWidth, y);
+        y += 10;
+        
+        // Door de vragen heen
+        for (let i = 0; i < vragen.length; i++) {
+            if (y > 270) {
+                doc.addPage();
+                y = 20;
+                doc.setFont("times", "italic");
+                doc.setFontSize(9);
+                doc.setTextColor(150, 130, 100);
+                doc.text("Vervolg voorbereiding trouwdienst", marginLeft, y);
+                y += 8;
+            }
+            
+            // Vraag (bold, donkergroen)
+            doc.setFont("times", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(44, 94, 63);
+            doc.text(vragen[i], marginLeft, y);
+            y += 5;
+            
+            // Antwoord (normaal, donkergrijs)
+            doc.setFont("times", "normal");
+            doc.setFontSize(10.5);
+            doc.setTextColor(50, 50, 50);
+            let antw = antwoordenArray[i] || "(geen antwoord ingevuld)";
+            let splitLines = doc.splitTextToSize(antw, maxWidth);
+            doc.text(splitLines, marginLeft, y);
+            y += (splitLines.length * 5.5) + 7;
+        }
+        
+        // Fraaie afsluitende sierlijn op laatste pagina
+        const lastPage = doc.internal.getNumberOfPages();
+        doc.setPage(lastPage);
+        doc.setDrawColor(180, 160, 130);
+        doc.line(marginLeft, y + 5, marginLeft + maxWidth, y + 5);
+        doc.setFont("times", "italic");
+        doc.setFontSize(8);
+        doc.setTextColor(150, 130, 100);
+        doc.text("Dit document is vertrouwelijk en bestemd voor de voorganger.", marginLeft, y + 12);
+        
+        // Voettekst op alle pagina's
+        for (let i = 1; i <= lastPage; i++) {
+            doc.setPage(i);
+            doc.setFontSize(8);
+            doc.setTextColor(180, 160, 140);
+            doc.text("© Voorbereiding Trouwdienst - Zegen over uw huwelijk", marginLeft, 285);
+        }
+        
+        doc.save("voorbereiding trouwdienst.pdf");
+        return true;
+    }
+
+    generateBtn.addEventListener('click', async () => {
+        feedbackDiv.innerHTML = '';
+        
+        if (!validateForm()) {
+            feedbackDiv.innerHTML = '<div class="feedback error">❌ Niet alle vragen zijn beantwoord. Vul alle 19 verplichte velden in.</div>';
+            window.scrollTo({ top: 100, behavior: 'smooth' });
+            return;
+        }
+        
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = '<span class="loader"></span> PDF wordt samengesteld...';
+        
+        try {
+            await generatePDF();
+            feedbackDiv.innerHTML = '<div class="feedback success">✅ Prachtige PDF "voorbereiding trouwdienst.pdf" is gegenereerd en gedownload!<br>📧 U kunt dit bestand delen met de voorganger.</div>';
+            generateBtn.innerHTML = '✓ PDF succesvol gegenereerd!';
+            setTimeout(() => {
+                generateBtn.innerHTML = '✝️ Genereer PDF met alle antwoorden';
+                generateBtn.disabled = false;
+            }, 3000);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+            console.error(err);
+            feedbackDiv.innerHTML = '<div class="feedback error">⚠️ Er is een fout opgetreden. Probeer het opnieuw.</div>';
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = '✝️ Genereer PDF met alle antwoorden';
+        }
+    });
+</script>
+</body>
+</html>
